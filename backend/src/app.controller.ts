@@ -1,11 +1,13 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AppService } from './app.service';
-import {LoginDto} from './dto/login.dto';
+import { loginSchema } from './dto/login.dto';
+import type { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { YupValidationPipe } from './yup-validation.pipe';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly appService: AppService) { }
 
   @Get()
   getHello(): string {
@@ -23,17 +25,24 @@ export class AppController {
     return this.appService.getEventsId(id);
   }
 
-/* NestJS dto — это Data Transfer Object.
-DTO — это объект, который описывает структуру данных, которые:
-приходят в запросе (request body)
-или отправляются в ответе (response */
+  /* NestJS dto — это Data Transfer Object.
+  DTO — это объект, который описывает структуру данных, которые:
+  приходят в запросе (request body)
+  или отправляются в ответе (response */
 
   @Post('auth/login')
-  login(@Body() dto: LoginDto): string {
-    return this.appService.login(dto);
+  async login(
+    @Body(new YupValidationPipe(loginSchema))
+    dto: LoginDto
+  ): Promise<{ token: string }> {
+    const responce = await this.appService.login(dto);
+    console.log('Responce from server (login): ', responce);
+    return responce;
   }
   @Post('auth/register')
-  register(@Body() dto: RegisterDto): string {
-    return this.appService.register(dto);
+  async register(@Body() dto: RegisterDto): Promise<{ token: string }> {
+    const responce = await this.appService.register(dto);
+    console.log('Responce from server (register): ', responce);
+    return responce;
   }
 }

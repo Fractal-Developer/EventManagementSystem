@@ -5,7 +5,7 @@ import './App.css'
 
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
-import { LoginPage } from './pages/LoginPage';
+import { AuthContainer } from './pages/AuthContainer';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -19,7 +19,7 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<AuthContainer />} />
           <Route 
             path="/" 
             element={
